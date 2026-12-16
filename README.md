@@ -1,11 +1,15 @@
 # MOSFET Interactive Calculator
 
+[English](README.md) | [繁體中文](README.zh-TW.md)
+
 **Interactive Semiconductor Device Analysis Tool**
 
 An interactive web tool for analyzing MOSFET DC characteristics with the
 long-channel square-law model. Enter device parameters and bias voltages to
 get the operating point, operating region, small-signal parameters, and
 real-time transfer (ID–VGS) and output (ID–VDS) characteristics.
+A **BJT mode** (NPN/PNP) is included as well, with its own calculator,
+curves, and animated symbol — switch devices at the top of the page.
 
 Designed for undergraduate and graduate semiconductor device courses. All
 computation runs in the browser — no backend, database, or API required.
@@ -16,6 +20,12 @@ computation runs in the browser — no backend, database, or API required.
 - **Parameter settings**: threshold voltage (VTH/VTP), transconductance
   parameter Kn/Kp (enter in A/V² or mA/V²), channel width W and length L
   (µm, reference), VGS, VDS, and channel-length modulation λ (V⁻¹)
+- **Interactive device visualization**: animated MOSFET cross-section at the
+  top of the dashboard — the inversion channel glows with overdrive voltage,
+  tapers at the drain under pinch-off in saturation, and disappears in
+  cutoff; current particles flow drain→source (NMOS) or source→drain (PMOS)
+  with speed/brightness scaled by log ID. VGS/VDS sliders drive it live
+  (respects `prefers-reduced-motion`)
 - **Operating point calculator**: drain current ID, overdrive voltage VOV,
   operating region (Cutoff / Linear / Saturation) with judging conditions,
   transconductance gm, small-signal output resistance ro, and a full
@@ -25,6 +35,12 @@ computation runs in the browser — no backend, database, or API required.
 - **Output characteristics (ID–VDS)**: multiple VGS curves (add/remove),
   linear/saturation boundary locus (VDS = VOV), operating-point marker,
   configurable sweep range, tooltips
+- **BJT calculator** (device switcher at the top): NPN/PNP, drive by IB or
+  VBE, β, IS, Early voltage VA, VCE, temperature (VT = kT/q); computes
+  IC / IB / IE, region (Cutoff / Active / Saturation), gm = IC/VT,
+  ro = VA/IC, rπ = β/gm with step-by-step trace; IC–VCE output curves for
+  multiple IB values, IC–VBE transfer curve, formula section, and an
+  animated BJT symbol with IC/IB particle flow scaled by log current
 - **Formula & learning section**: equations and physical meaning per region
 - **Extras**: light/dark mode, responsive layout, preset examples,
   reset-to-default, CSV export of curve data, PNG chart export,
@@ -72,6 +88,21 @@ PMOS operation) and converts internally to magnitudes:
 
 Reverse drain bias (VDS < 0 for NMOS, VSD < 0 for PMOS) is outside this
 first-order model and returns ID = 0 with a warning.
+
+### BJT model
+
+First-order educational model in the magnitude convention (PNP: VEB = −VBE,
+VEC = −VCE; currents are positive magnitudes). VT = kT/q ≈ 25.85 mV at 300 K.
+
+| Region | Condition | Collector current |
+| --- | --- | --- |
+| Cutoff | IB ≤ 0 (or VBE ≤ 0) | `IC = 0` |
+| Active | `VCE ≥ VCE,sat` | `IC = β·IB·(1 + VCE/VA)` = `IS·exp(VBE/VT)·(1 + VCE/VA)` |
+| Saturation | `VCE < VCE,sat ≈ 0.2 V` | `IC < β·IB`, modeled as `β·IB·(VCE/VCE,sat)` |
+
+Small-signal: `gm = IC/VT`, `ro = VA/IC` (VA ≤ 0 → no Early effect, ro = ∞),
+`rπ = β/gm`, `IE = IC + IB`. Saturation uses a fixed approximate VCE,sat and
+a linear IC rise below it — a teaching approximation, not Ebers–Moll.
 
 ## Tech Stack
 
@@ -140,8 +171,17 @@ To deploy manually instead: run `npm run build` and publish the contents of
 ├── public/favicon.svg
 ├── src/
 │   ├── lib/
-│   │   ├── mosfet.ts              # Square-law math core (pure, tested)
-│   │   └── mosfet.test.ts         # Vitest unit tests
+│   │   ├── mosfet.ts              # MOSFET square-law core (pure, tested)
+│   │   ├── bjt.ts                 # BJT model core (pure, tested)
+│   │   ├── bjt.test.ts
+│   │   ├── mosfet.test.ts         # Vitest unit tests
+│   │   ├── visual.ts              # ID/VOV → glow & pinch-off mapping (tested)
+│   │   └── visual.test.ts
+│   ├── components/
+│   │   ├── MosfetDevice.tsx       # Animated MOSFET cross-section (SVG)
+│   │   ├── BjtDevice.tsx          # Animated BJT symbol (SVG)
+│   │   ├── BjtSection.tsx         # BJT dashboard section
+│   │   └── ui.tsx                 # Shared cards/fields/exports
 │   ├── App.tsx                    # Dashboard UI, charts, exports
 │   ├── main.tsx
 │   └── index.css                  # Tailwind entry
@@ -152,9 +192,10 @@ To deploy manually instead: run `npm run build` and publish the contents of
 
 ## Limitations
 
-- First-order long-channel model only: no subthreshold conduction,
-  body effect, velocity saturation, mobility degradation, or temperature
-  effects. Not a substitute for SPICE.
+- First-order models only: MOSFET has no subthreshold conduction, body
+  effect, velocity saturation, or mobility degradation; BJT saturation is
+  a fixed-VCE,sat approximation (no Ebers–Moll, base-width/base-resistance
+  or breakdown effects). Not a substitute for SPICE.
 - λ is applied in saturation only (per the project specification).
 
 ## License
