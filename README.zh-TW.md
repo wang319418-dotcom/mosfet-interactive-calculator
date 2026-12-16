@@ -17,7 +17,7 @@
 - **NMOS 與 PMOS** 支援，符號慣例一致且有完整說明
 - **參數設定**：臨界電壓（VTH/VTP）、跨導參數 Kn/Kp（可用 A/V² 或 mA/V² 輸入）、
   通道寬度 W 與長度 L（µm，參考用）、VGS、VDS、通道長度調變 λ（V⁻¹）
-- **互動式元件視覺化**：儀表板頂部的動畫 MOSFET 橫切面——反轉通道隨過驅動
+- **互動式元件視覺化**：儀表板頂部的直立式動畫 MOSFET 電路符號（Gate 在左、Drain 在上、Source 在下，與 BJT 符號一致）——反轉通道隨過驅動
   電壓發光，飽和區在汲極端夾斷（pinch-off），截止區通道消失；電流粒子
   NMOS 由汲極流向源極、PMOS 由源極流向汲極，速度/亮度依 log ID 縮放。
   VGS/VDS 滑桿即時驅動（尊重 `prefers-reduced-motion`）
@@ -161,7 +161,7 @@ npm run preview
 │   │   ├── visual.ts              # ID/VOV → 發光與夾斷映射（有測試）
 │   │   └── visual.test.ts
 │   ├── components/
-│   │   ├── MosfetDevice.tsx       # 動畫 MOSFET 橫切面（SVG）
+│   │   ├── MosfetDevice.tsx       # 直立式動畫 MOSFET 電路符號（Gate 在左、Drain 在上、Source 在下，與 BJT 符號一致）（SVG）
 │   │   ├── BjtDevice.tsx          # 動畫 BJT 符號（SVG）
 │   │   ├── BjtSection.tsx         # BJT 儀表板區塊
 │   │   └── ui.tsx                 # 共用卡片/欄位/匯出

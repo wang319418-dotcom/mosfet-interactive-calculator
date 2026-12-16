@@ -20,8 +20,8 @@ computation runs in the browser — no backend, database, or API required.
 - **Parameter settings**: threshold voltage (VTH/VTP), transconductance
   parameter Kn/Kp (enter in A/V² or mA/V²), channel width W and length L
   (µm, reference), VGS, VDS, and channel-length modulation λ (V⁻¹)
-- **Interactive device visualization**: animated MOSFET cross-section at the
-  top of the dashboard — the inversion channel glows with overdrive voltage,
+- **Interactive device visualization**: animated vertical MOSFET circuit symbol at the
+  top of the dashboard (gate left, drain top, source bottom, like the BJT symbol) — the inversion channel glows with overdrive voltage,
   tapers at the drain under pinch-off in saturation, and disappears in
   cutoff; current particles flow drain→source (NMOS) or source→drain (PMOS)
   with speed/brightness scaled by log ID. VGS/VDS sliders drive it live
@@ -178,7 +178,7 @@ To deploy manually instead: run `npm run build` and publish the contents of
 │   │   ├── visual.ts              # ID/VOV → glow & pinch-off mapping (tested)
 │   │   └── visual.test.ts
 │   ├── components/
-│   │   ├── MosfetDevice.tsx       # Animated MOSFET cross-section (SVG)
+│   │   ├── MosfetDevice.tsx       # Animated vertical MOSFET symbol (SVG)
 │   │   ├── BjtDevice.tsx          # Animated BJT symbol (SVG)
 │   │   ├── BjtSection.tsx         # BJT dashboard section
 │   │   └── ui.tsx                 # Shared cards/fields/exports
